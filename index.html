@@ -189,7 +189,7 @@ select::-ms-expand{display:none;}
 .premium-select-search{width:100%;height:35px;padding:7px 10px 7px 32px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);color:var(--text);font:500 12px var(--sf);outline:none;transition:border-color .15s,box-shadow .15s;}
 .premium-select-search::placeholder{color:var(--text3);}
 .premium-select-search:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent);}
-.premium-select-options{overflow-y:auto;overscroll-behavior:contain;padding:1px;scrollbar-width:thin;scrollbar-color:var(--bg5) transparent;}
+.premium-select-options{overflow-y:auto;overscroll-behavior:contain;padding:1px;}
 .premium-select-group{display:flex;align-items:center;gap:7px;margin:8px 3px 4px;padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:color-mix(in srgb,var(--bg4) 68%,transparent);color:var(--text2);font:750 10.5px/1 var(--sf);letter-spacing:.72px;text-transform:uppercase;}
 .premium-select-group:first-child{margin-top:2px;}
 .premium-select-group::before{content:'';width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 14%,transparent);}
@@ -643,7 +643,7 @@ body.entry-scroll-lock{overflow:hidden;overscroll-behavior:none;}
 .fc:focus{border-color:var(--accent);background-color:var(--bg2);}
 select.fc{background-color:var(--bg3);}
 select.fc:focus{background-color:var(--bg2);}
-textarea.fc{resize:vertical;min-height:70px;}
+textarea.fc{resize:vertical;min-height:70px;overflow:auto;}
 /* Required entry fields stay neutral while filling the form and become
    unmistakable only after an incomplete Save attempt. */
 .fgrp.has-required-error>label,.comment-new.has-required-error>label{color:#fb7185!important;}
@@ -675,10 +675,6 @@ textarea.fc{resize:vertical;min-height:70px;}
 .reveal-panel.is-closing{animation:panelReveal .16s ease-in reverse forwards;}
 #timer-alert-msg{line-height:1.45;overflow-wrap:anywhere;}
 .hidden{display:none!important;}
-/* Hide scrollbar chrome everywhere without disabling scrolling. Overflow,
-   wheel, trackpad, touch, and keyboard scrolling continue to work normally. */
-*{scrollbar-width:none;-ms-overflow-style:none;}
-*::-webkit-scrollbar{display:none;width:0;height:0;}
 .empty{text-align:center;padding:50px;color:var(--text3);}
 .comment-list{display:flex;flex-direction:column;gap:14px;margin-bottom:14px;}
 .comment-item{display:flex;gap:10px;align-items:flex-start;}
@@ -1615,6 +1611,14 @@ table tbody tr.pinned-row.has-new-comment:hover>td:first-child{box-shadow:inset 
 .modal-cls:hover{background:var(--bg2);color:#d94d5d;box-shadow:var(--neo-pressed);}
 .fg,.fg3{gap:17px;}
 .fgrp{gap:8px;}
+.entry-client-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;}
+.entry-client-add{border:0;border-radius:4px;background:none;color:var(--accent);font-size:11px;font-weight:750;cursor:pointer;padding:2px 0;white-space:nowrap;}
+.entry-client-add:hover{text-decoration:underline;}
+#entry-client-dialog{width:min(420px,calc(100% - 32px));margin:auto;max-height:calc(100dvh - 32px);color:var(--text);}
+#entry-client-dialog:not([open]){display:none;}
+#entry-client-dialog::backdrop{background:color-mix(in srgb,#10141c 52%,transparent);backdrop-filter:blur(4px);}
+#entry-client-error{margin-top:8px;color:#dd4d60;font-size:12px;}
+[data-theme="dark"] #entry-client-error{color:#fca5a5;}
 .comments-section,.settings-sec{border:0;margin-top:20px;padding:18px;border-radius:17px;background:var(--bg2);box-shadow:var(--neo-pressed);}
 .settings-sec:first-child{padding-top:18px;}
 .settings-sec+.settings-sec{margin-top:16px;}
@@ -1668,10 +1672,18 @@ table tbody tr.pinned-row.has-new-comment:hover>td:first-child{box-shadow:inset 
 .mobile-cell-value{min-width:0;}
 .mobile-row-toggle-cell{display:none;}
 
-/* Scroll remains available by wheel, trackpad, touch, and keyboard, but the
-   browser chrome is hidden consistently in every app tab and modal. */
-html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important;scrollbar-gutter:auto!important;}
-html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;}
+/* Make horizontal and vertical scrollbars visible wherever content overflows. */
+html{scrollbar-gutter:stable;}
+::-webkit-scrollbar{width:12px;height:12px;}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:var(--bg3);}
+::-webkit-scrollbar-thumb{background:var(--text3);border:2px solid var(--bg3);border-radius:999px;}
+@supports not selector(::-webkit-scrollbar){
+  html{scrollbar-color:var(--text3) var(--bg3);}
+}
+@media (forced-colors:active){
+  ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:Canvas;}
+  ::-webkit-scrollbar-thumb{background:ButtonText;border-color:Canvas;}
+}
 
 /* Navigation tabs must not shift position. Hover only changes color/surface;
    the tooltip fades in without translating either itself or its parent tab. */
@@ -2894,17 +2906,20 @@ try{
     <div class="modal-hdr"><h3 id="modal-title">New Endorsement</h3><div class="modal-hdr-actions"><button class="compact-toggle" onclick="toggleEntryCompact()" title="Toggle compact view — tighter spacing &amp; smaller popup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg><span>Compact</span></button><button class="modal-cls" onclick="closeModal()">x</button></div></div>
     <div class="modal-body entry-details">
       <div class="fg">
-        <div class="fgrp"><label>Client / Vendor *</label>
+        <div class="fgrp"><div class="entry-client-heading">
+          <label for="f-client-sel">Client / Vendor *</label>
+          <button type="button" class="entry-client-add hidden" data-new-entry-client="f" aria-haspopup="dialog" aria-controls="entry-client-dialog">+ New Client</button>
+        </div>
           <select class="fc" id="f-client-sel" onchange="syncClientInput('f-client-sel','f-client');applyClientLink('f');applyPaymentTimerRule()">
             <option value="">— Select Client / Vendor —</option>
           </select>
-          <input class="fc" id="f-client" placeholder="Or type manually..." oninput="this.value=this.value.toUpperCase();applyPaymentTimerRule()" style="margin-top:5px;display:none">
+          <input class="fc" id="f-client" aria-label="Client / Vendor" placeholder="Or type manually..." oninput="this.value=this.value.toUpperCase();applyPaymentTimerRule()" style="margin-top:5px;display:none">
         </div>
         <div class="fgrp"><label>Service *</label>
           <select class="fc" id="f-svc-f" onchange="onSvcChange()"><option value="">— Select Service —</option><option>VOIP</option><option>SMS</option><option>Payment</option></select>
         </div>
         <div class="fgrp full"><label>Concern *</label><textarea class="fc" id="f-concern" placeholder="Describe the issue..." style="min-height:55px"></textarea></div>
-        <div class="fgrp full"><label>Description</label><textarea class="fc" id="f-remarks" placeholder="Additional description / notes..." style="min-height:90px;overflow:hidden" oninput="autoResize(this)"></textarea></div>
+        <div class="fgrp full"><label>Description</label><textarea class="fc" id="f-remarks" placeholder="Additional description / notes..." style="min-height:90px" oninput="autoResize(this)"></textarea></div>
         <div class="fgrp"><label>Platform *</label>
           <select class="fc" id="f-plt-f"><option value="">— Select Platform —</option><option>MS Teams</option><option>Viber</option><option>WhatsApp</option><option>Telegram</option><option>Email</option></select>
         </div>
@@ -3011,7 +3026,7 @@ try{
             <option value="Urgent">⚠️ Urgent</option>
           </select>
         </div>
-        <div class="fgrp full"><label>Description</label><textarea class="fc" id="rr-remarks" placeholder="Instructions, references, notes..." style="min-height:90px;overflow:hidden" oninput="autoResize(this)"></textarea></div>
+        <div class="fgrp full"><label>Description</label><textarea class="fc" id="rr-remarks" placeholder="Instructions, references, notes..." style="min-height:90px" oninput="autoResize(this)"></textarea></div>
         <div class="fgrp"><label>RR Date</label><input class="fc" id="rr-date" type="datetime-local"></div>
         <div class="fgrp"><label>RR by *</label>
           <select class="fc" id="rr-by">
@@ -3125,11 +3140,14 @@ try{
     <div class="modal-hdr"><h3 id="did-modal-title">New DID Order / Cancel</h3><div class="modal-hdr-actions"><button class="compact-toggle" onclick="toggleEntryCompact()" title="Toggle compact view — tighter spacing &amp; smaller popup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg><span>Compact</span></button><button class="modal-cls" onclick="closeDIDModal()">x</button></div></div>
     <div class="modal-body entry-details">
       <div class="fg">
-        <div class="fgrp"><label>Client / Vendor *</label>
+        <div class="fgrp"><div class="entry-client-heading">
+          <label for="d-client-sel">Client / Vendor *</label>
+          <button type="button" class="entry-client-add hidden" data-new-entry-client="d" aria-haspopup="dialog" aria-controls="entry-client-dialog">+ New Client</button>
+        </div>
           <select class="fc" id="d-client-sel" onchange="syncClientInput('d-client-sel','d-client');applyClientLink('d')">
             <option value="">— Select Client / Vendor —</option>
           </select>
-          <input class="fc" id="d-client" placeholder="Or type manually..." oninput="this.value=this.value.toUpperCase()" style="margin-top:5px;display:none">
+          <input class="fc" id="d-client" aria-label="Client / Vendor" placeholder="Or type manually..." oninput="this.value=this.value.toUpperCase()" style="margin-top:5px;display:none">
         </div>
         <div class="fgrp"><label>Service *</label>
           <select class="fc" id="d-svc"><option value="">— Select Service —</option><option>VOIP</option><option>SMS</option></select>
@@ -3138,7 +3156,7 @@ try{
           <select class="fc" id="d-platform"><option value="">— Select Platform —</option></select>
         </div>
         <div class="fgrp full"><label>Concern *</label><textarea class="fc" id="d-desc" placeholder="e.g. #9954130700: DID Disconnection Notice — AM" style="min-height:55px"></textarea></div>
-        <div class="fgrp full"><label>Description</label><textarea class="fc" id="d-remarks" placeholder="Additional description / notes..." style="min-height:90px;overflow:hidden" oninput="autoResize(this)"></textarea></div>
+        <div class="fgrp full"><label>Description</label><textarea class="fc" id="d-remarks" placeholder="Additional description / notes..." style="min-height:90px" oninput="autoResize(this)"></textarea></div>
         <div class="fgrp"><label>Status *</label>
           <select class="fc" id="d-status" onchange="onDIDStatusChange()">
             <option value="">— Select Status —</option>
@@ -3226,6 +3244,21 @@ try{
     </div>
   </div>
 </div>
+
+<dialog id="entry-client-dialog" class="modal" aria-labelledby="entry-client-title">
+  <div class="modal-hdr"><h3 id="entry-client-title">New Client / Vendor</h3></div>
+  <form id="entry-client-form" class="modal-body">
+    <div class="fgrp">
+      <label for="entry-client-name">Client / Vendor Name</label>
+      <input class="fc" id="entry-client-name" type="text" required maxlength="250" autocomplete="off" autofocus aria-describedby="entry-client-error">
+    </div>
+    <p id="entry-client-error" role="alert" hidden></p>
+  </form>
+  <div class="modal-ftr">
+    <button type="button" class="btn btn-secondary" id="entry-client-cancel">Cancel</button>
+    <button type="submit" form="entry-client-form" class="btn btn-primary" id="entry-client-save">Add Client</button>
+  </div>
+</dialog>
 
 <!-- COMMENTS MODAL -->
 <div class="modal-ov hidden" id="comments-modal" style="z-index:550">
@@ -3818,6 +3851,8 @@ onAuthStateChanged(auth, function(user){
     // Request browser notification permission
     setTimeout(requestNotifPermission, 2000);
   }else{
+    _currentUserRole='Viewer';
+    document.getElementById('entry-client-dialog').close();
     showLoginScreen();
     hideLoader();
     // Clear data on logout
@@ -4372,6 +4407,7 @@ function openEntryOverlay(id){
 function closeEntryOverlay(id){
   var overlay=document.getElementById(id);
   if(!overlay||overlay.classList.contains('hidden')||overlay.classList.contains('is-closing'))return;
+  if(id==='record-modal'||id==='did-modal') document.getElementById('entry-client-dialog').close();
   var modal=overlay.querySelector('.entry-modal'),finished=false,timer=null;
   function detach(){
     clearTimeout(timer);
@@ -7490,7 +7526,7 @@ function renderTrashRows(){
       +'<td style="color:var(--text3);font-size:11px;text-align:center">'+(filteredData.indexOf(r)+1)+'</td>'
       +'<td><input type="checkbox" style="accent-color:var(--accent)" '+(r._sel?'checked':'')+' onchange="toggleRow('+r.id+',this)"></td>'
       +'<td><span style="font-size:11px;color:var(--accent)">'+typeLabel+'</span></td>'
-      +'<td style="font-weight:600;max-width:200px" title="'+escHtml(name)+'">'+escHtml(name)+'</td>'
+      +'<td style="font-weight:600;max-width:200px" title="'+escAttr(name)+'">'+escHtml(name)+'</td>'
       +'<td style="max-width:280px;color:var(--text2)" title="'+escHtml(detail)+'">'+escHtml(detail)+'</td>'
       +'<td style="color:var(--text2)">'+escHtml(status)+'</td>'
       +'<td style="color:var(--text3);font-size:11px">'+delTxt+'<br><span style="color:'+(daysLeft<=5?'#f87171':'var(--text3)')+'">'+daysLeft+' day'+(daysLeft!==1?'s':'')+' left</span></td>'
@@ -7785,7 +7821,7 @@ function renderRows(){
       return '<tr class="'+(r.pinned?'pinned-row':'')+agingCls+rowCommentClass(r)+'" id="row-'+r.id+'" data-record-id="'+rowDataId(r.id)+'" data-record-type="did" style="opacity:0.6;cursor:pointer'+agingStyle+'">'
         +'<td style="color:var(--text3);font-size:11px;text-align:center">'+(filteredData.indexOf(r)+1)+'</td>'
       +'<td><input type="checkbox" style="accent-color:var(--accent)" '+(r._sel?'checked':'')+' onchange="toggleRow('+r.id+',this)"></td>'
-        +'<td style="font-weight:600" colspan="2" title="'+(r.client||'')+'">'+(r.client||'')+' <span style="font-size:10px;color:var(--accent);font-weight:400">[DID]</span></td>'
+        +'<td style="font-weight:600" colspan="2" title="'+escAttr(r.client)+'">'+escHtml(r.client)+' <span style="font-size:10px;color:var(--accent);font-weight:400">[DID]</span></td>'
         +'<td class="copyable-cell" title="'+escAttr(r.desc||'')+'" style="max-width:260px;color:var(--text2)">'+slaTextBadge(r)+(r.desc||'')+copyCellButton(r.id,'desc')+'</td>'
         +'<td></td>'
         +'<td>'+didStBadge(r.status)+advisedAgingBadge(r)+slaBadge(r)+'</td>'
@@ -7799,7 +7835,7 @@ function renderRows(){
     return '<tr class="'+(isDone?'row-done':'')+(r.pinned?' pinned-row':'')+agingCls+rowCommentClass(r)+'" id="row-'+r.id+'" data-record-id="'+rowDataId(r.id)+'" data-record-type="end" style="cursor:pointer'+agingStyle+'">'
       +'<td style="color:var(--text3);font-size:11px;text-align:center">'+(filteredData.indexOf(r)+1)+'</td>'
       +'<td><input type="checkbox" style="accent-color:var(--accent)" '+(r._sel?'checked':'')+' onchange="toggleRow('+r.id+',this)"></td>'
-      +'<td style="font-weight:600;max-width:180px" title="'+(r.client||'')+'">'+(r.client||'')+'</td>'
+      +'<td style="font-weight:600;max-width:180px" title="'+escAttr(r.client)+'">'+escHtml(r.client)+'</td>'
       +'<td>'+svcBadge(r.service)+'</td>'
       +'<td class="copyable-cell" title="'+escAttr(r.concern||'')+'" style="max-width:260px;color:var(--text2)">'+slaTextBadge(r)+(r.concern||'')+copyCellButton(r.id,'concern')+'</td>'
       +'<td>'+pltBadge(r.platform)+'</td>'
@@ -8005,7 +8041,7 @@ function renderDIDRows(){
     return '<tr class="'+(isDone?'row-done':'')+(r.pinned?' pinned-row':'')+agingCls+rowCommentClass(r)+'" id="row-'+r.id+'" data-record-id="'+rowDataId(r.id)+'" data-record-type="did" style="cursor:pointer'+agingStyle+'">'
       +'<td style="color:var(--text3);font-size:11px;text-align:center">'+(filteredData.indexOf(r)+1)+'</td>'
       +'<td><input type="checkbox" style="accent-color:var(--accent)" '+(r._sel?'checked':'')+' onchange="toggleRow('+r.id+',this)"></td>'
-      +'<td style="font-weight:600;max-width:160px" title="'+(r.client||'')+'">'+(r.client||'')+'</td>'
+      +'<td style="font-weight:600;max-width:160px" title="'+escAttr(r.client)+'">'+escHtml(r.client)+'</td>'
       +'<td class="copyable-cell" title="'+escAttr(r.desc||'')+'" style="max-width:320px;color:var(--text2)">'+slaTextBadge(r)+(r.desc||'')+copyCellButton(r.id,'desc')+'</td>'
       +'<td>'+didStBadge(r.status)+advisedAgingBadge(r)+slaBadge(r)+'</td>'
       +'<td>'+rrBadge(r.am||'','rrby')+'</td>'
@@ -8288,6 +8324,7 @@ document.addEventListener('mousemove',function(e){
 });
 document.addEventListener('mouseup',function(){_dragging=false;});
 document.addEventListener('keydown',function(e){
+  if(document.getElementById('entry-client-dialog').open)return;
   if(e.key==='Escape'&&closeToolbarTools(true)){e.preventDefault();return;}
   if(e.key==='Escape'&&closeSplitActionMenu()){e.preventDefault();return;}
   if(e.key==='Escape'&&closeLogoStatsMenu()){e.preventDefault();return;}
@@ -9529,7 +9566,8 @@ function toast(msg,type){
     error:'<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
     info:'<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M10 9v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
   };
-  el.innerHTML='<span class="toast-icon">'+(icons[type]||icons.info)+'</span><span class="toast-message">'+msg+'</span><button type="button" class="toast-close" aria-label="Dismiss notification">×</button>';
+  el.innerHTML='<span class="toast-icon">'+(icons[type]||icons.info)+'</span><span class="toast-message"></span><button type="button" class="toast-close" aria-label="Dismiss notification">×</button>';
+  el.querySelector('.toast-message').textContent=msg;
   el.querySelector('.toast-close').onclick=function(){dismissToast(el);};
   document.getElementById('toast-wrap').appendChild(el);
   setTimeout(function(){dismissToast(el);},3500);
@@ -9543,7 +9581,9 @@ function dismissToast(el){
 function autoResize(el){
   el.style.height='auto';
   var minH=parseInt(el.style.minHeight)||55;
-  el.style.height=Math.max(minH,el.scrollHeight)+'px';
+  // The field uses border-box sizing, while scrollHeight excludes the borders.
+  var borderHeight=el.offsetHeight-el.clientHeight;
+  el.style.height=Math.max(minH,el.scrollHeight+borderHeight)+'px';
 }
 
 function autoResizeId(id){
@@ -10670,6 +10710,9 @@ function applyRolePermissions(role){
   // New button: Admin + Semi-Admin only
   var newBtn = document.getElementById('new-btn');
   if(newBtn) newBtn.style.display = isViewer ? 'none' : '';
+  document.querySelectorAll('[data-new-entry-client]').forEach(function(button){
+    button.classList.toggle('hidden',!canAddClient(role));
+  });
 
   // Store permission on window so renderRows can check it
   window._canEdit = !isViewer;   // Admin + Semi-Admin can edit/delete
@@ -11546,13 +11589,7 @@ function setClientDropdown(selId, inputId, value){
   }
   sel.style.display='';
   if(inp) inp.style.display='none';
-  // If current value not in CLIENTS list, add it temporarily
-  if(value && CLIENTS.indexOf(value)===-1){
-    var opt=document.createElement('option');
-    opt.value=value;opt.textContent=value;
-    sel.appendChild(opt);
-  }
-  sel.value=value;
+  setSelectValueSafe(sel,value);
   if(inp) inp.value=value;
 }
 
@@ -11570,17 +11607,11 @@ function populateClientDropdowns(){
     if(!el)return;
     var inputId=id.replace('-sel','');
     var inp=document.getElementById(inputId);
-    if(CLIENTS.length===0){
-      // No clients — show manual input, hide dropdown
-      el.style.display='none';
-      if(inp)inp.style.display='';
-      return;
-    }
-    el.style.display='';
-    var cur=el.value;
+    // Preserve both unsaved manual input and selections from older entries.
+    var cur=el.style.display==='none'&&inp?inp.value:el.value;
     el.innerHTML='<option value="">— Select Client / Vendor —</option>'
-      +CLIENTS.map(function(c){return '<option value="'+escHtml(c)+'">'+escHtml(c)+'</option>';}).join('');
-    if(cur) el.value=cur;
+      +CLIENTS.map(function(c){return '<option value="'+escAttr(c)+'">'+escHtml(c)+'</option>';}).join('');
+    setClientDropdown(id,inputId,cur);
   });
   renderClientTimerRules();
 }
@@ -11602,7 +11633,7 @@ function renderClientTimerRules(){
       +'<span class="auto-label">Client timer:</span>'
       +'<select class="fsel" id="ctr-name-'+i+'" onchange="saveClientTimerRules()" style="max-width:230px">'
         +'<option value="">— Select Client / Vendor —</option>'
-        +names.map(function(n){return '<option value="'+escHtml(n)+'"'+(n===r.name?' selected':'')+'>'+escHtml(n)+'</option>';}).join('')
+        +names.map(function(n){return '<option value="'+escAttr(n)+'"'+(n===r.name?' selected':'')+'>'+escHtml(n)+'</option>';}).join('')
       +'</select>'
       +'<span class="auto-label">uses</span>'
       +'<select class="fsel" id="ctr-dur-'+i+'" onchange="saveClientTimerRules()">'
@@ -11902,18 +11933,106 @@ function testClientTypeTone(i,kind){
   toast((kind==='reminder'?'Reminder':'Timer')+' alarm test'+(el&&el.value?'':' (using the general sound)'),'info');
 }
 
-function addClientName(){
-  var inp=document.getElementById('new-client-input');
-  var name=inp.value.trim().toUpperCase();
-  if(!name){toast('Enter a client name','error');return;}
-  if(CLIENTS.indexOf(name)>-1){toast('Client already exists','info');inp.value='';return;}
-  var id=name.replace(/[^A-Z0-9]/g,'_');
-  setDoc(doc(db,'clients',id),{name:name},{merge:true}).then(function(){
-    inp.value='';
-    toast('Client added: '+name,'success');
-    // onSnapshot will automatically update CLIENTS, renderClientGrid, and populateClientDropdowns
-  }).catch(function(e){toast('Error: '+e.message,'error');});
+function canAddClient(role){
+  return role==='Admin'||role==='Semi-Admin';
 }
+
+async function createClient(value){
+  if(!auth.currentUser||!canAddClient(_currentUserRole))throw new Error('You don’t have permission to add clients.');
+  var name=value.trim().toUpperCase();
+  if(!name)throw new Error('Enter a client / vendor name.');
+  if(name.length>250)throw new Error('Use 250 characters or fewer.');
+  var listedName=CLIENTS.find(function(existing){return existing.trim().toUpperCase()===name;});
+  if(listedName)return {name:listedName,created:false};
+  var id=name.replace(/[^A-Z0-9]/g,'_');
+  if(/^__.*__$/.test(id))throw new Error('Use a name without double underscores at both ends.');
+  var ref=doc(db,'clients',id);
+  return runTransaction(db,async function(tx){
+    var existing=await tx.get(ref);
+    if(existing.exists()){
+      var savedName=existing.data().name||'';
+      if(savedName.trim().toUpperCase()===name)return {name:savedName,created:false};
+      throw new Error('“'+savedName+'” is already saved with the same client ID. Use a more distinct name.');
+    }
+    tx.set(ref,{name:name});
+    return {name:name,created:true};
+  });
+}
+
+function clientSaveError(error){
+  if(error.code==='permission-denied')return 'You don’t have permission to add clients.';
+  if(error.code)return 'Could not save this client. Check your connection and try again.';
+  return error.message;
+}
+
+async function addClientName(){
+  if(_currentUserRole!=='Admin')return;
+  var inp=document.getElementById('new-client-input');
+  try{
+    var result=await createClient(inp.value);
+    inp.value='';
+    toast(result.created?'Client added: '+result.name:'Client already exists',result.created?'success':'info');
+  }catch(e){toast(clientSaveError(e),'error');}
+}
+
+function initEntryClientDialog(){
+  var dialog=document.getElementById('entry-client-dialog');
+  var input=document.getElementById('entry-client-name');
+  var error=document.getElementById('entry-client-error');
+  var save=document.getElementById('entry-client-save');
+  var cancel=document.getElementById('entry-client-cancel');
+  var prefix='';
+  document.querySelectorAll('[data-new-entry-client]').forEach(function(button){
+    button.addEventListener('click',function(){
+      if(!auth.currentUser||!canAddClient(_currentUserRole)||dialog.open||save.disabled)return;
+      prefix=button.dataset.newEntryClient;
+      var field=activeClientControl(prefix);
+      input.value=field.value&&!CLIENTS.includes(field.value)?field.value:'';
+      error.hidden=true;
+      input.removeAttribute('aria-invalid');
+      dialog.showModal();
+      input.select();
+    });
+  });
+  input.addEventListener('input',function(){
+    error.hidden=true;
+    input.removeAttribute('aria-invalid');
+  });
+  cancel.addEventListener('click',function(){dialog.close();});
+  dialog.addEventListener('cancel',function(event){if(save.disabled)event.preventDefault();});
+  document.getElementById('entry-client-form').addEventListener('submit',async function(event){
+    event.preventDefault();
+    if(!dialog.open||save.disabled)return;
+    var user=auth.currentUser;
+    error.hidden=true;
+    save.disabled=cancel.disabled=input.readOnly=true;
+    save.textContent='Adding…';
+    try{
+      var result=await createClient(input.value);
+      if(auth.currentUser!==user||!dialog.open)return;
+      if(!CLIENTS.includes(result.name)){
+        CLIENTS.push(result.name);
+        CLIENTS.sort();
+        populateClientDropdowns();
+      }
+      setClientDropdown(prefix+'-client-sel',prefix+'-client',result.name);
+      clearRequiredField(document.getElementById(prefix+'-client'));
+      document.getElementById(prefix+'-client-sel').dispatchEvent(new Event('change',{bubbles:true}));
+      dialog.close();
+      toast(result.created?'Client added: '+result.name:'Selected existing client: '+result.name,result.created?'success':'info');
+    }catch(e){
+      if(!dialog.open)return;
+      error.textContent=clientSaveError(e);
+      error.hidden=false;
+      input.setAttribute('aria-invalid','true');
+      input.focus();
+    }finally{
+      save.disabled=cancel.disabled=input.readOnly=false;
+      save.textContent='Add Client';
+    }
+  });
+}
+initEntryClientDialog();
 
 function removeClient(name){
   appConfirm('Remove client "'+name+'"?','Remove').then(function(ok){
@@ -12780,7 +12899,7 @@ function editComment(btn){
   var _bdy=el.closest('.comment-body');if(_bdy)_bdy.style.width='100%';
   var _bub=el.closest('.comment-bubble');if(_bub)_bub.style.width='100%';
   var old=cm.text||'';
-  el.innerHTML='<textarea style="width:100%;background:var(--bg4);border:1px solid var(--accent);border-radius:6px;padding:6px;color:var(--text);font-family:var(--sf);font-size:13px;resize:vertical;min-height:50px;overflow:hidden" id="cedit_ta_'+containerId+'_'+ts+'" oninput="autoResize(this)">'+old.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</textarea>'
+  el.innerHTML='<textarea style="width:100%;background:var(--bg4);border:1px solid var(--accent);border-radius:6px;padding:6px;color:var(--text);font-family:var(--sf);font-size:13px;resize:vertical;min-height:50px;overflow:auto" id="cedit_ta_'+containerId+'_'+ts+'" oninput="autoResize(this)">'+old.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</textarea>'
     +'<div style="display:flex;gap:6px;margin-top:5px">'
     +'<button class="btn btn-primary btn-sm" data-ts="'+ts+'" data-src="'+source+'" data-rid="'+recordId+'" data-cid="'+containerId+'" onclick="saveCommentEdit(this)">Save</button>'
     +'<button class="btn btn-secondary btn-sm" data-ts="'+ts+'" data-cid="'+containerId+'" data-old="'+old.replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'" onclick="cancelCommentEdit(this)">Cancel</button>'
