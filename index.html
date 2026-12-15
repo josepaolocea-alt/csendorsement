@@ -929,7 +929,7 @@ body.density-compact td.rr-remarks-cell>.rr-remarks-inner{padding-top:3px;paddin
   .copyable-cell{padding-right:34px!important;}
 }
 @media (max-width:920px){
-  .entry-modal{display:block;height:auto;max-height:90vh;overflow-y:auto;max-width:min(700px,96vw);}
+  .entry-modal{display:block;height:auto;max-height:90vh;max-width:min(700px,96vw);}
   body.entry-compact .entry-modal{height:auto;}
   .entry-details{overflow:visible;}
   .entry-comments{border-left:0;border-top:1px solid var(--border);overflow:visible;}
@@ -1927,6 +1927,7 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover{transform:
       Cancel / Save buttons. Give both bars the modal's own background, and
       keep the header (with its close button) pinned while the form scrolls. */
 @media (max-width:920px){
+  .entry-modal{overflow-y:auto;}
   .entry-modal>.modal-hdr{position:sticky;top:0;z-index:4;background:var(--bg2);
     box-shadow:0 10px 18px -12px rgba(0,0,0,.45);}
   .entry-modal>.modal-ftr{background:var(--bg2);
@@ -4403,6 +4404,10 @@ function openEntryOverlay(id){
   if(overlay._entryCloseCancel)overlay._entryCloseCancel();
   overlay.classList.remove('is-closing','hidden');
   overlay.setAttribute('aria-hidden','false');
+  // The form scrolls separately on desktop and inside the modal on narrow screens.
+  overlay.querySelectorAll('.entry-modal,.entry-details,.comment-list,textarea').forEach(function(scroller){
+    scroller.scrollTop=0;
+  });
 }
 function closeEntryOverlay(id){
   var overlay=document.getElementById(id);
@@ -4535,33 +4540,18 @@ function initDialogAccessibility(){
       if(open){
         if(!returnFocus.has(overlay))returnFocus.set(overlay,document.activeElement);
         setTimeout(function(){
-          if(overlay.classList.contains('hidden'))return;
+          if(overlay.classList.contains('hidden')||overlay.classList.contains('is-closing'))return;
           var items=dialogFocusable(overlay);
-          // A dialog can name its own landing spot with data-dialog-focus. The three entry
-          // popups use it to open on the comment box instead of Concern / Subject / Description.
           var marked=items.find(function(el){return el.hasAttribute('data-dialog-focus');});
-          if(marked){
-            // Below 920px the entry pop-up collapses into one long scrolling
-            // column, so the comment box sits ~600px under the form. Landing on
-            // it there opened the pop-up already scrolled past Client, Concern
-            // and Status. Phones start at the top of the form instead; desktop
-            // keeps the comment box as its landing spot.
-            var stacked=false;
-            try{stacked=window.matchMedia('(max-width:920px)').matches;}catch(_){}
-            if(stacked){
-              var scroller=overlay.querySelector('.entry-modal');
-              if(scroller)scroller.scrollTop=0;
-              var closeBtn=overlay.querySelector('.modal-cls');
-              if(closeBtn){try{closeBtn.focus({preventScroll:true});}catch(_){closeBtn.focus();}}
-              return;
-            }
-            try{marked.focus({preventScroll:true});}catch(_){marked.focus();}
-            // Desktop keeps comments in their own visible column, so this is a no-op there;
-            // on the stacked narrow layout it pulls the box up just enough to be seen.
-            try{marked.scrollIntoView({block:'nearest'});}catch(_){}
+          if(overlay.classList.contains('entry-ov')){
+            // Keep desktop comment focus. In the stacked layout, focus the header
+            // so the fields remain in view and the keyboard stays closed on phones.
+            var stacked=window.matchMedia('(max-width:920px)').matches;
+            var entryFocus=stacked?overlay.querySelector('.modal-cls'):marked;
+            if(entryFocus)entryFocus.focus({preventScroll:true});
             return;
           }
-          var preferred=items.find(function(el){return el.matches('[autofocus],input:not([type="hidden"]),textarea,select');})||items[0];
+          var preferred=marked||items.find(function(el){return el.matches('[autofocus],input:not([type="hidden"]),textarea,select');})||items[0];
           if(preferred)preferred.focus();
         },0);
       }else if(returnFocus.has(overlay)){
