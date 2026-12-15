@@ -234,29 +234,33 @@ body.logo-stats-layout .table-scroll{max-height:calc(100vh - 184px);}
 .instant-table-tooltip.visible{display:block;animation:premiumTipIn .12s ease-out;}
 @keyframes premiumTipIn{from{opacity:0;transform:translateY(3px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.4;}
-/* Keep All Tasks columns anchored when filters replace the tbody. With the
-   browser's default auto layout, a shorter filtered result recalculates every
-   column and makes the table appear to zoom or slide horizontally. */
-#main-table.all-task-layout{table-layout:fixed;min-width:1441px;}
-#main-table.all-task-layout th:nth-child(1){width:44px;text-align:center;}
-#main-table.all-task-layout th:nth-child(2){width:42px;}
-#main-table.all-task-layout th:nth-child(3){width:150px;}
-#main-table.all-task-layout th:nth-child(4){width:120px;}
-#main-table.all-task-layout th:nth-child(5){width:250px;}
-#main-table.all-task-layout th:nth-child(6){width:105px;}
-#main-table.all-task-layout th:nth-child(7){width:185px;}
-#main-table.all-task-layout th:nth-child(8){width:130px;}
-#main-table.all-task-layout th:nth-child(9){width:110px;}
-#main-table.all-task-layout th:nth-child(10){width:95px;}
-#main-table.all-task-layout th:nth-child(11){width:210px;}
-#main-table.all-task-layout th:nth-child(1),
-#main-table.all-task-layout td:nth-child(1),
-#main-table.all-task-layout th:nth-child(2),
-#main-table.all-task-layout td:nth-child(2){padding-left:4px;padding-right:4px;}
-/* Service badges are self-contained pills. Keep any overflow marker inside
-   the pill so a long label never produces a stray dot beside it. */
-#main-table.all-task-layout td:nth-child(4){text-overflow:clip;}
-#main-table.all-task-layout td:nth-child(4) .badge{max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+@media (min-width:701px){
+  /* Header widths share the full table width so filters and longer records
+     do not change the column positions. */
+  #main-table.all-task-layout{table-layout:fixed;}
+  .all-task-layout :is(th,td){padding-inline:clamp(5px,.65vw,12px);}
+  .all-task-layout th{white-space:normal;overflow-wrap:anywhere;}
+  .all-task-layout :is(th,td):nth-child(-n+2){padding-inline:3px;text-align:center;}
+  .all-task-layout th{width:var(--task-col-width);}
+  .all-task-layout th:nth-child(-n+2){--task-col-width:3.8%;}
+  .all-task-layout th:nth-child(3){--task-col-width:11.4%;}
+  .all-task-layout th:nth-child(4){--task-col-width:6.7%;}
+  .all-task-layout th:nth-child(5){--task-col-width:16.8%;}
+  .all-task-layout th:nth-child(6){--task-col-width:7.8%;}
+  .all-task-layout th:nth-child(7){--task-col-width:13.6%;}
+  .all-task-layout th:nth-child(8){--task-col-width:7.6%;}
+  .all-task-layout th:nth-child(9){--task-col-width:8.8%;}
+  .all-task-layout th:nth-child(10){--task-col-width:6.9%;}
+  .all-task-layout th:nth-child(11){--task-col-width:12.8%;}
+  .all-task-layout th:last-child .col-rz{display:none;}
+  .all-task-layout .mobile-cell-value{overflow:hidden;text-overflow:ellipsis;}
+  .all-task-layout td[data-label="Timer"] .mobile-cell-value{overflow:visible;}
+  .all-task-layout .badge{display:inline-block;max-width:100%;padding-inline:clamp(4px,.5vw,8px);overflow:hidden;text-overflow:ellipsis;vertical-align:middle;}
+  .all-task-layout .badge .bdot{display:inline-block;margin-inline-end:4px;}
+  .all-task-layout .timer-cell{min-width:0;flex-wrap:wrap;gap:3px;}
+  .all-task-layout .timer-cell .tbadge{min-width:min(70px,100%);padding-inline:4px;font-size:clamp(10px,.9vw,12px);}
+  .all-task-layout .timer-cell .btn-icon{flex:0 0 26px;width:26px;height:28px;min-height:0;padding:0;}
+}
 thead tr{background:var(--bg3);}
 th{padding:10px 12px;text-align:left;font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.45px;border-bottom:1px solid var(--border2);white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--bg3);z-index:10;}
 th:hover{color:var(--text);}
@@ -367,12 +371,8 @@ tr.fx-shimmer>td{background:var(--fx-soft,rgba(244,63,94,.08))!important;}
 .timer-cell{display:flex;align-items:center;gap:5px;min-width:max-content;}
 tr.pinned-row>td{background:rgba(251,191,36,.07);}
 tr.pinned-row>td:first-child{box-shadow:inset 3px 0 0 #fbbf24;}
-/* Comments live inside the entry popup. A slim accent marks only rows carrying a new
-   comment from another user, and clears once they are read. It is drawn at BOTH ends of
-   the row: the All Tasks table is 1441px wide, so the moment the window is even slightly
-   narrower than that the right-hand stripe sits past the edge of the scrolling area and
-   can only be seen by dragging the table sideways. The left-hand marker is the one that
-   is always in view at the normal scroll position. */
+/* Mark unread comments at both row edges so the marker is visible even in
+   views with horizontally scrollable columns. */
 tr.has-new-comment>td:last-child{position:relative;}
 tr.has-new-comment>td:last-child::after{content:"";position:absolute;top:0;right:0;bottom:0;width:4px;background:var(--accent);}
 tr.has-new-comment>td:first-child{box-shadow:inset 4px 0 0 var(--accent);}
@@ -2417,7 +2417,7 @@ try{
   <div id="trash-info" style="display:none;margin:0 16px 8px;padding:8px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--text2)">Deleted entries are kept here for 30 days, then permanently removed automatically. Restore an entry to send it back to its original tab.</div>
 
   <div class="table-wrap" id="main-table-wrap">
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Task records. Scroll horizontally when needed.">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Task records">
       <table id="main-table" class="all-task-layout">
         <thead id="main-thead"><tr>
           <th style="color:var(--text3);font-size:11px">#</th>
@@ -7930,9 +7930,10 @@ function decorateMainTableAccessibility(){
   var table=document.getElementById('main-table');
   var scroll=document.querySelector('#main-table-wrap .table-scroll');
   if(!table||!scroll)return;
+  var fitTasks=table.classList.contains('all-task-layout');
   scroll.tabIndex=0;
   scroll.setAttribute('role','region');
-  scroll.setAttribute('aria-label','Task records. Scroll horizontally when needed.');
+  scroll.setAttribute('aria-label',fitTasks?'Task records':'Task records. Scroll horizontally when needed.');
   var selectAll=document.getElementById('chk-all');
   if(selectAll)selectAll.setAttribute('aria-label','Select all visible records');
 
@@ -7973,6 +7974,9 @@ function decorateMainTableAccessibility(){
           var value=document.createElement('div');value.className='mobile-cell-value';
           while(cell.firstChild)value.appendChild(cell.firstChild);
           cell.appendChild(value);
+          if(fitTasks&&label!=='Timer'&&!cell.hasAttribute('title')&&value.textContent.trim()){
+            cell.title=value.textContent.trim();
+          }
         }
       }
       column+=Math.max(1,Number(cell.colSpan)||1);
@@ -8288,9 +8292,26 @@ function initResizers(){
     div.onmousedown=function(e){
       e.preventDefault();e.stopPropagation();
       var th=div.parentElement,startX=e.pageX,startW=th.getBoundingClientRect().width;
+      var fitTable=th.closest('.all-task-layout');
+      var next=th.nextElementSibling,onMove;
+      if(fitTable){
+        if(!next)return;
+        var pixelsToPercent=100/fitTable.getBoundingClientRect().width;
+        var startShare=parseFloat(getComputedStyle(th).getPropertyValue('--task-col-width'));
+        var nextShare=parseFloat(getComputedStyle(next).getPropertyValue('--task-col-width'));
+        var shrinkLeft=Math.max(0,startShare-48*pixelsToPercent);
+        var shrinkRight=Math.max(0,nextShare-(next.nextElementSibling?48:82)*pixelsToPercent);
+        onMove=function(event){
+          // Trade space with the next column so the table still fits after dragging.
+          var delta=Math.max(-shrinkLeft,Math.min((event.pageX-startX)*pixelsToPercent,shrinkRight));
+          th.style.setProperty('--task-col-width',(startShare+delta)+'%');
+          next.style.setProperty('--task-col-width',(nextShare-delta)+'%');
+        };
+      }else{
+        onMove=function(event){th.style.minWidth=Math.max(60,startW+event.pageX-startX)+'px';};
+      }
       div.classList.add('rz-active');
       document.body.style.cursor='col-resize';document.body.style.userSelect='none';
-      var onMove=function(e){th.style.minWidth=Math.max(60,startW+e.pageX-startX)+'px';};
       var onUp=function(){div.classList.remove('rz-active');document.body.style.cursor='';document.body.style.userSelect='';window.removeEventListener('mousemove',onMove);window.removeEventListener('mouseup',onUp);};
       window.addEventListener('mousemove',onMove);window.addEventListener('mouseup',onUp);
     };
